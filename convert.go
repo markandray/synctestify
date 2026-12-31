@@ -199,14 +199,13 @@ func (c *config) try(ctx context.Context, pkg *goPackage, original, trial string
 	}
 
 	// Timing bugs show up under different schedules, so use one CPU and all of them.
-	cpus := "1"
-	repeats := c.runs
+	cpus := []string{"1"}
 	if n := runtime.NumCPU(); n > 1 {
-		cpus = fmt.Sprintf("1,%d", n)
-		repeats *= 2
+		cpus = append(cpus, fmt.Sprint(n))
 	}
+	repeats := c.runs * len(cpus)
 	limit = time.Duration(3*r.After*float64(repeats)*float64(time.Second)) + 15*time.Second
-	many, err := c.runOne(ctx, pkg, trial, limit, r.Test, fmt.Sprintf("-test.count=%d", c.runs), "-test.cpu="+cpus)
+	many, err := c.runOne(ctx, pkg, trial, limit, r.Test, fmt.Sprintf("-test.count=%d", c.runs), "-test.cpu="+strings.Join(cpus, ","))
 	if err != nil {
 		return err
 	}
@@ -225,13 +224,21 @@ func (c *config) try(ctx context.Context, pkg *goPackage, original, trial string
 	// Timing decides which branches the original takes, so run it more often to
 	// see more of them. One that it only takes sometimes counts too: a race that
 	// the fake clock always settles the same way is a race that's no longer tested.
-	repeats = originalRuns(r.Before)
-	limit = time.Duration(3*r.Before*float64(2*repeats)*float64(time.Second)) + 15*time.Second
-	again, err := c.runOne(ctx, pkg, original, limit, r.Test, fmt.Sprintf("-test.count=%d", repeats), "-test.cpu="+cpus)
-	if err != nil {
-		return err
+	//
+	// Each run gets its own process. Otherwise a timer that one run leaves behind
+	// can fire during the next, and count as code that the test runs.
+	originals := []map[string]bool{alone.covered}
+	limit = time.Duration(3*r.Before*float64(time.Second)) + 15*time.Second
+	for _, cpu := range cpus {
+		for range originalRuns(r.Before) {
+			again, err := c.runOne(ctx, pkg, original, limit, r.Test, "-test.cpu="+cpu)
+			if err != nil {
+				return err
+			}
+			originals = append(originals, again.covered)
+		}
 	}
-	if block := lostCoverage(many.covered, alone.covered, again.covered); block != "" {
+	if block := lostCoverage(many.covered, originals...); block != "" {
 		r.Reason, r.Detail = "no longer runs some of the code it tests", blockPosition(block)
 		return nil
 	}

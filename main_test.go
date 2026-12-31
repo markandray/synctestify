@@ -151,6 +151,16 @@ func TestTimesIncludeSetup(t *testing.T) {
 	}
 }
 
+// A timer that outlives the test mustn't count as code that the test runs, even
+// if it fires while the test is being repeated.
+func TestIgnoresLeftoverTimers(t *testing.T) {
+	t.Parallel()
+	r := jsonReports(t, "-C", "testdata/sample", "./leftover")[0].Results[0]
+	if r.Reason != "" {
+		t.Errorf("reason %q, detail %q; want it converted", r.Reason, r.Detail)
+	}
+}
+
 func TestNameConflict(t *testing.T) {
 	t.Parallel()
 	r := jsonReports(t, "-C", "testdata/sample", "./conflict")[0].Results[0]
