@@ -109,7 +109,7 @@ func TestRefuses(t *testing.T) {
 		"TestPolls":          {"keeps polling without sleeping", "refuses_test.go:7"},
 		"TestCPU":            {"isn't faster on the fake clock", ""},
 		"TestSkipsItself":    {"skips itself on the fake clock", ""},
-		"TestLosesCoverage":  {"no longer runs some of the code it tests", "refuses.go:8"},
+		"TestLosesCoverage":  {"no longer runs some of the code it tests", "refuses.go:"}, // the exact line depends on the Go version
 		"TestWallClock":      {"fails on the fake clock", "year is 2000"},
 		"TestNamedSubtest":   {"its subtests are separate functions", ""},
 		"TestHelperSubtest":  {"starts subtests from a helper", ""},
