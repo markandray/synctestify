@@ -5,13 +5,12 @@ import (
 	"time"
 )
 
-// This ends while the timer is still running, so expire is never called.
-func TestRefresh(t *testing.T) {
-	s := NewSession(200 * time.Millisecond)
-	time.Sleep(120 * time.Millisecond)
-	s.Refresh(200 * time.Millisecond)
-	time.Sleep(120 * time.Millisecond)
+// This ends about two seconds before the timer fires, so expire is never
+// called. Repeated in one process, a later run would still be going by then.
+func TestNotExpired(t *testing.T) {
+	s := NewSession(2 * time.Second)
+	time.Sleep(100 * time.Millisecond)
 	if s.expired.Load() {
-		t.Error("expired in spite of the refresh")
+		t.Error("expired too early")
 	}
 }
