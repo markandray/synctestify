@@ -189,6 +189,8 @@ func (c *config) try(ctx context.Context, pkg *goPackage, original, trial string
 	if !r.converted() {
 		return nil
 	}
+	// Both are from the first run in a new process. Later runs in the same one
+	// can be faster, because setup that's done once is already out of the way.
 	r.Before = alone.tests[r.Test].mean()
 	r.After = first.tests[r.Test].mean()
 	if r.After > r.Before/2 {
@@ -233,7 +235,6 @@ func (c *config) try(ctx context.Context, pkg *goPackage, original, trial string
 		r.Reason, r.Detail = "no longer runs some of the code it tests", blockPosition(block)
 		return nil
 	}
-	r.After = many.tests[r.Test].mean()
 	return nil
 }
 

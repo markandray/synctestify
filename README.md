@@ -112,15 +112,16 @@ place. Until then it works on copies, so your files stay as they are.
 
 ## Results on real packages
 
-Measured on a Mac with Go 1.27.4. Every saved change also passed
-`go test -race -count=5`.
+Measured on a Mac with Go 1.27.4 and the race detector on. Each time is from a
+test's first run in a new process, so it includes setup that only happens once.
+Every saved change also passed `go test -race -count=5`.
 
 | Package | Converted | Time for those tests |
 |---|---|---|
-| `golang.org/x/sync/semaphore` | 1 of 1 | 3.60s -> 0.07s |
+| `golang.org/x/sync/semaphore` | 1 of 1 | 3.64s -> 0.11s |
 | `golang.org/x/sync/singleflight` | 0 of 2 | |
 | `k8s.io/client-go/util/flowcontrol` | 3 of 4 | 4.10s -> 0.00s |
-| `k8s.io/client-go/util/workqueue` | 2 of 3 | 0.24s -> 0.04s |
+| `k8s.io/client-go/util/workqueue` | 2 of 3 | 0.25s -> 0.05s |
 | `k8s.io/apimachinery/pkg/util/wait` | 3 of 4 | 1.10s -> 0.00s |
 | `k8s.io/apimachinery/pkg/util/runtime` | 1 of 1 | 1.00s -> 0.00s |
 

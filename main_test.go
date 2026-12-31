@@ -142,6 +142,15 @@ func TestRefuses(t *testing.T) {
 	}
 }
 
+// Setup that runs once per process mustn't be averaged away over the repeats.
+func TestTimesIncludeSetup(t *testing.T) {
+	t.Parallel()
+	r := jsonReports(t, "-C", "testdata/sample", "./setup")[0].Results[0]
+	if r.Reason != "" || r.Before < 0.5 || r.After < 0.1 {
+		t.Errorf("%.2fs -> %.2fs, reason %q; want at least 0.50s -> 0.10s", r.Before, r.After, r.Reason)
+	}
+}
+
 func TestNameConflict(t *testing.T) {
 	t.Parallel()
 	r := jsonReports(t, "-C", "testdata/sample", "./conflict")[0].Results[0]
